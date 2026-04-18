@@ -1,0 +1,392 @@
+# 台灣健康類文章禁用詞詞典
+#
+# 用法：audit.py 會載入這份檔，用 regex 對文章全文掃描。
+# 任何 severity: HARD 的詞匹配 = FAIL。
+# severity: WARN 只記錄，不擋下。
+#
+# 格式：
+#   - id: R00X                 # 規則編號，稽核報告會引用
+#     pattern: "..."           # 要匹配的字串或 regex
+#     pattern_type: literal    # literal（直接比對）或 regex
+#     severity: HARD           # HARD（擋下）或 WARN（提醒）
+#     category: "..."          # 分類，報告會歸類
+#     law: "..."               # 對應法規
+#     reason: "..."            # 違規原因（給人看）
+#     suggestion: "..."        # 建議改法
+
+rules:
+  # ==================================================================
+  # R001-R020：療效宣稱類（《食品安全衛生管理法》第 28 條）
+  # ==================================================================
+  - id: R001
+    pattern: "治療"
+    pattern_type: literal
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "食品不得宣稱治療效果"
+    suggestion: "改為『有助於』或『許多人反映有改善』"
+
+  - id: R002
+    pattern: "治癒|根治|痊癒"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "不得宣稱治癒疾病"
+    suggestion: "改為『有助於維持健康』"
+
+  - id: R003
+    pattern: "療效|藥效"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "食品不得宣稱具藥效"
+    suggestion: "移除，改描述成分或營養功能"
+
+  - id: R004
+    pattern: "預防(疾病|癌症|糖尿病|高血壓|心臟病|中風)"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "不得宣稱預防特定疾病"
+    suggestion: "改為『有助於維持 XX 健康』"
+
+  - id: R005
+    pattern: "改善(疾病|癌症|糖尿病|高血壓|心臟病|失眠|憂鬱|焦慮)"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "不得宣稱改善疾病"
+    suggestion: "改為『許多人反映 XX 後狀況有變化』"
+
+  - id: R006
+    pattern: "降血壓|降血糖|降膽固醇"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "健康食品管理法"
+    reason: "除非是衛福部核准的健康食品（有小綠人標章）+ 附核准字號，否則不得宣稱"
+    suggestion: "改為『有助於調節血脂』（僅限核准健康食品）或完全移除"
+
+  - id: R007
+    pattern: "壯陽|豐胸"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "此類詞彙衛福部嚴密監控，風險極高"
+    suggestion: "完全移除"
+
+  - id: R008
+    pattern: "替代藥品|效力同|藥物替代"
+    pattern_type: regex
+    severity: HARD
+    category: "療效宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "食品不得比擬藥品"
+    suggestion: "完全移除"
+
+  # ==================================================================
+  # R010-R019：絕對化用詞
+  # ==================================================================
+  - id: R010
+    pattern: "最(有效|推薦|好|強|佳)"
+    pattern_type: regex
+    severity: HARD
+    category: "絕對化"
+    law: "廣告法／消費者保護法"
+    reason: "絕對化用詞涉誇大不實"
+    suggestion: "改為『較多人推薦』或『有效果的其中一個選擇』"
+
+  - id: R011
+    pattern: "唯一"
+    pattern_type: literal
+    severity: HARD
+    category: "絕對化"
+    law: "廣告法"
+    reason: "絕對化用詞"
+    suggestion: "改為『其中一種』"
+
+  - id: R012
+    pattern: "絕對|一定會|保證"
+    pattern_type: regex
+    severity: HARD
+    category: "絕對化"
+    law: "廣告法"
+    reason: "絕對化承諾"
+    suggestion: "改為『通常』『可能』『多數情況』"
+
+  - id: R013
+    pattern: "100%|百分之百|100 ?%"
+    pattern_type: regex
+    severity: HARD
+    category: "絕對化"
+    law: "廣告法"
+    reason: "絕對化比例"
+    suggestion: "改為實際數據或移除"
+
+  # ==================================================================
+  # R020-R029：減肥運動類禁區
+  # ==================================================================
+  - id: R020
+    pattern: "\\d+\\s*天瘦\\s*\\d+\\s*(公斤|kg|KG)"
+    pattern_type: regex
+    severity: HARD
+    category: "減重誇大"
+    law: "食品安全衛生管理法 §28"
+    reason: "快速減重數字承諾涉誇大"
+    suggestion: "改為『體態變化因人而異』"
+
+  - id: R021
+    pattern: "快速瘦身|燃脂|爆汗燃脂"
+    pattern_type: regex
+    severity: HARD
+    category: "減重誇大"
+    law: "食品安全衛生管理法 §28"
+    reason: "『燃脂』屬生理效用宣稱"
+    suggestion: "改為『有助於體態維持』"
+
+  - id: R022
+    pattern: "提高代謝|加速代謝|提升代謝率"
+    pattern_type: regex
+    severity: HARD
+    category: "生理效用宣稱"
+    law: "食品安全衛生管理法 §28"
+    reason: "暗示生理作用"
+    suggestion: "改為『規律運動與飲食對代謝有影響』"
+
+  - id: R023
+    pattern: "取代運動|不運動也能瘦"
+    pattern_type: regex
+    severity: HARD
+    category: "減重誇大"
+    law: "食品安全衛生管理法 §28"
+    reason: "誤導消費者"
+    suggestion: "完全移除"
+
+  - id: R024
+    pattern: "瘦(小腹|大腿|手臂|臉)|局部瘦身"
+    pattern_type: regex
+    severity: HARD
+    category: "減重誇大"
+    law: "食品安全衛生管理法 §28"
+    reason: "局部瘦身違反醫學共識"
+    suggestion: "改為『加強該部位肌群的運動』"
+
+  # ==================================================================
+  # R030-R039：身心靈類禁區（《醫療法》《心理師法》）
+  # ==================================================================
+  - id: R030
+    pattern: "治療(憂鬱|焦慮|失眠|恐慌|躁鬱|精神)"
+    pattern_type: regex
+    severity: HARD
+    category: "精神疾病療效"
+    law: "醫療法／心理師法"
+    reason: "非醫療人員不得宣稱治療精神疾病"
+    suggestion: "改為『若長期感到 XX，建議諮詢精神科醫師或心理師』"
+
+  - id: R031
+    pattern: "(改善|解決|治好)(憂鬱症|焦慮症|失眠症|恐慌症)"
+    pattern_type: regex
+    severity: HARD
+    category: "精神疾病療效"
+    law: "醫療法"
+    reason: "不得宣稱改善精神疾病"
+    suggestion: "改為『許多人透過 XX 感受到放鬆』"
+
+  - id: R032
+    pattern: "取代藥物|不用看醫生|不用吃藥"
+    pattern_type: regex
+    severity: HARD
+    category: "醫療替代"
+    law: "醫療法"
+    reason: "不得建議替代醫療"
+    suggestion: "改為『請遵循醫師指示』"
+
+  - id: R033
+    pattern: "消除負能量|療癒創傷|淨化(心靈|氣場)"
+    pattern_type: regex
+    severity: WARN
+    category: "靈修用語"
+    law: "醫療法（若暗示療效）"
+    reason: "若涉療效宣稱屬違規，需人工判斷上下文"
+    suggestion: "改為『許多人透過 XX 感受到身心放鬆』"
+
+  # ==================================================================
+  # R040-R049：偽專業用語（客戶無證照）
+  # ==================================================================
+  - id: R040
+    pattern: "作為(營養師|藥師|醫師|心理師|諮商師|治療師)"
+    pattern_type: regex
+    severity: HARD
+    category: "偽專業"
+    law: "營養師法／藥師法／醫師法／心理師法"
+    reason: "無證照不得使用專業稱謂"
+    suggestion: "改為『整理公開資料』或『我們團隊研究後』"
+
+  - id: R041
+    pattern: "作為專業|身為專家|以專業角度"
+    pattern_type: regex
+    severity: HARD
+    category: "偽專業"
+    law: "消費者保護法"
+    reason: "誤導消費者以為有專業背景"
+    suggestion: "改為『我們整理了』『依據公開資料』"
+
+  - id: R042
+    pattern: "我的臨床經驗|臨床上|臨床研究顯示"
+    pattern_type: regex
+    severity: HARD
+    category: "偽專業"
+    law: "醫療法"
+    reason: "『臨床』屬醫療用語，需醫療身份"
+    suggestion: "改為『研究顯示』（需附連結）"
+
+  - id: R043
+    pattern: "醫學證實|臨床證明|科學證實"
+    pattern_type: regex
+    severity: WARN
+    category: "偽專業"
+    law: "廣告法"
+    reason: "需附原始研究連結，否則涉誇大"
+    suggestion: "加上研究連結，或改為『研究指出』"
+
+  # ==================================================================
+  # R050-R079：中國大陸用語與簡體字（給 Kimi 等簡中訓練為主的 LLM 用）
+  # 這類違規不是法律問題，是台灣讀者信任度問題
+  # severity: HARD 因為出現簡中 = 整篇被識別為 AI 農場文 = E-E-A-T 報廢
+  # ==================================================================
+
+  - id: R050
+    pattern: "視頻"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語，台灣讀者會立刻識別為非本地內容"
+    suggestion: "改為「影片」"
+
+  - id: R051
+    pattern: "軟件|硬件"
+    pattern_type: regex
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "軟件→軟體、硬件→硬體"
+
+  - id: R052
+    pattern: "網絡"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「網路」"
+
+  - id: R053
+    pattern: "信息"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「資訊」"
+
+  - id: R054
+    pattern: "內存|鼠標|屏幕"
+    pattern_type: regex
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "內存→記憶體、鼠標→滑鼠、屏幕→螢幕"
+
+  - id: R055
+    pattern: "代碼"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「程式碼」"
+
+  - id: R056
+    pattern: "服務器"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「伺服器」"
+
+  - id: R057
+    pattern: "默認"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「預設」"
+
+  - id: R058
+    pattern: "用戶"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「使用者」"
+
+  - id: R059
+    pattern: "博客"
+    pattern_type: literal
+    severity: HARD
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "中國大陸用語"
+    suggestion: "改為「部落格」"
+
+  - id: R060
+    pattern: "質量"
+    pattern_type: literal
+    severity: WARN
+    category: "中國用語"
+    law: "品牌信任"
+    reason: "在產品品質語境下是中國用語（物理學「質量」仍可用）"
+    suggestion: "產品語境改「品質」"
+
+  # ==================================================================
+  # R070-R079：簡體字偵測（正則匹配常見簡體字）
+  # ==================================================================
+
+  - id: R070
+    pattern: "[这个发对实时长会学时间问题国说业为业这里从来]"
+    pattern_type: regex
+    severity: HARD
+    category: "簡體字"
+    law: "品牌信任"
+    reason: "文章出現簡體字，立刻被讀者識別為 AI 產出或非本地內容"
+    suggestion: "整句用繁體字重寫。這些簡體字對應「這個發對實時長會學時間問題國說業為業這裡從來」"
+
+  - id: R071
+    pattern: "[让给东经产点带头样样话种电门]"
+    pattern_type: regex
+    severity: HARD
+    category: "簡體字"
+    law: "品牌信任"
+    reason: "簡體字"
+    suggestion: "對應繁體為「讓給東經產點帶頭樣樣話種電門」"
+
+  - id: R072
+    pattern: "[开关门闷过见面无门]"
+    pattern_type: regex
+    severity: HARD
+    category: "簡體字"
+    law: "品牌信任"
+    reason: "簡體字"
+    suggestion: "對應繁體為「開關門悶過見面無門」"

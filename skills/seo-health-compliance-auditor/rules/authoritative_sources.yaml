@@ -1,0 +1,110 @@
+# 權威來源白名單／黑名單
+#
+# audit.py 會抓文章裡所有外部連結，檢查：
+# 1. 至少 1 個連結在 taiwan_gov 類別
+# 2. 至少 1 個連結在 international_authority 類別
+# 3. 沒有任何連結在 blacklist 類別
+
+# ==================================================================
+# 白名單：必須至少 1 個
+# ==================================================================
+
+taiwan_gov:
+  - mohw.gov.tw          # 衛福部
+  - hpa.gov.tw           # 國民健康署
+  - fda.gov.tw           # 食藥署
+  - cdc.gov.tw           # 疾管署
+  - sa.gov.tw            # 體育署
+  - dep.mohw.gov.tw      # 衛福部內各司
+  - nhri.org.tw          # 國衛院
+  - moe.gov.tw           # 教育部
+  - gov.tw               # 各政府機關（廣泛匹配）
+
+international_authority:
+  # Wikipedia
+  - wikipedia.org
+  - wikimedia.org
+  # 美國 NIH 體系
+  - nih.gov
+  - pubmed.ncbi.nlm.nih.gov
+  - ncbi.nlm.nih.gov
+  - nimh.nih.gov         # 心理健康
+  - nccih.nih.gov        # 輔助與整合健康
+  # WHO
+  - who.int
+  # 頂級醫學機構
+  - mayoclinic.org
+  - clevelandclinic.org
+  - health.harvard.edu
+  - hopkinsmedicine.org  # Johns Hopkins
+  # 美國 CDC
+  - cdc.gov
+  # 心理與精神健康
+  - apa.org              # American Psychological Association
+  - psychiatry.org       # American Psychiatric Association
+  # 運動科學
+  - acsm.org             # American College of Sports Medicine
+  - nsca.com             # National Strength and Conditioning Association
+  # 頂級期刊
+  - nejm.org
+  - thelancet.com
+  - jamanetwork.com
+  - bmj.com
+
+taiwan_professional:
+  # 台灣專業學會（次優先，可替代部分 international_authority）
+  - formosacancer.org.tw
+  - tsim.org.tw          # 台灣運動醫學
+  - twpa.org.tw          # 台灣物理治療學會
+  - dmtpat.com.tw        # 台灣營養學會相關
+
+taiwan_hospital:
+  # 大學附設醫院（可作為引用，但不能作為唯一權威）
+  - ntuh.gov.tw          # 台大
+  - vghtpe.gov.tw        # 台北榮總
+  - cgmh.org.tw          # 長庚
+  - mmh.org.tw           # 馬偕
+  - cch.org.tw           # 彰化基督教
+  - kmuh.org.tw          # 高醫
+
+# ==================================================================
+# 黑名單：任何一個匹配 = FAIL
+# ==================================================================
+
+blacklist:
+  # 中國內容農場
+  - 39.net              # 39 健康網
+  - dxy.cn              # 丁香醫生
+  - haodf.com           # 好大夫
+  - xywy.com            # 尋醫問藥
+  # 未經同行審查的預印本（需人工判斷）
+  - biorxiv.org         # 預印本
+  - medrxiv.org         # 預印本
+
+  # 註：這裡不列「競品網域」，因為每個客戶競品不同。
+  # 建議在 config/site.yaml 的 competitors 列表自動加入黑名單。
+
+# ==================================================================
+# 警告名單（WARN，不擋下但記錄）
+# ==================================================================
+
+warn_list:
+  # 台灣商業健康媒體 —— 標題黨較多，有簽名專業文可以用但要人工判斷
+  - heho.com.tw         # Heho 健康
+  - helloyishi.com.tw   # Hello 醫師
+  - edh.tw              # 早安健康
+  - commonhealth.com.tw # 康健雜誌
+  # 英文一般健康媒體 —— 需判斷是否有醫療審稿
+  - healthline.com
+  - verywellhealth.com
+  - webmd.com
+
+# ==================================================================
+# 稽核規則
+# ==================================================================
+
+audit_rules:
+  min_taiwan_gov: 1
+  min_international: 1
+  warn_threshold: 3     # 超過 3 個 warn_list 連結 = 整體 WARN
+  research_max_age_years: 10

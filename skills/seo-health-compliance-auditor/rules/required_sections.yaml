@@ -1,0 +1,87 @@
+# 健康文章必備結構
+#
+# audit.py 會檢查文章是否包含以下標記。
+# 任一個缺失 = FAIL。
+
+required_sections:
+  - id: S001
+    name: "免責聲明"
+    patterns:
+      - "本文僅供資訊參考"
+      - "不構成醫療建議"
+      - "📌"
+    min_matches: 2        # 至少匹配 2 個 pattern
+    severity: HARD
+    reason: "健康類文章必須有免責聲明"
+    location_hint: "通常放在 Introduction 之後、Key Takeaways 之前"
+
+  - id: S002
+    name: "就醫提醒區塊"
+    patterns:
+      - "這些情況請先看醫生"
+      - "這些情況請尋求專業協助"
+      - "應尋求醫師"
+      - "建議諮詢醫師"
+    min_matches: 1
+    severity: HARD
+    reason: "必須明確引導讀者在嚴重情況下就醫"
+    location_hint: "通常是一個 H2 區塊"
+
+  - id: S003
+    name: "本文撰寫說明（無證照客戶專用）"
+    patterns:
+      - "整理自公開"
+      - "我們不是醫療專業人員"
+      - "本文撰寫說明"
+    min_matches: 1
+    severity: HARD
+    reason: "補償無證照的 E-E-A-T 劣勢、避免被誤認為專業建議"
+
+  - id: S004
+    name: "發布與更新日期"
+    patterns:
+      - "本文發布於"
+      - "最後更新於"
+    min_matches: 2
+    severity: HARD
+    reason: "Google YMYL 要求健康類文章必須有明確日期"
+
+  - id: S005
+    name: "Key Takeaways"
+    patterns:
+      - "## Key Takeaways"
+      - "## 重點摘要"
+      - "## 本文重點"
+    min_matches: 1
+    severity: HARD
+    reason: "featured snippet 和 AI Overview 的主要擷取區"
+
+  - id: S006
+    name: "FAQ 區段"
+    patterns:
+      - "## Frequently Asked Questions"
+      - "## 常見問題"
+      - "## FAQ"
+    min_matches: 1
+    severity: HARD
+    reason: "FAQ 是健康類文章結構標配"
+
+  - id: S007
+    name: "身心靈類安心專線（條件性）"
+    applies_when:
+      category_contains: ["身心靈", "心理", "冥想", "憂鬱", "焦慮", "失眠"]
+    patterns:
+      - "1925"
+      - "安心專線"
+    min_matches: 1
+    severity: HARD
+    reason: "身心靈類必須附台灣安心專線 1925"
+
+# 字數檢查
+length_requirements:
+  total_min: 2000
+  total_max: 3500
+  intro_min_chars: 300
+  intro_max_chars: 500
+  faq_count_min: 5
+  faq_count_max: 7

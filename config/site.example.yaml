@@ -1,0 +1,98 @@
+# 網站基本資訊
+# 複製此檔為 config/site.yaml 並填入你的資料
+# 之後所有 Skill 都會讀取這份設定
+
+site:
+  domain: "example.com.tw"
+  name: "範例網站"
+  language: "zh-TW"
+  location_code: 2158  # DataForSEO: 台灣=2158, 美國=2840, 日本=2392
+  language_code: "zh-Hant"
+
+# 品牌 / EEAT 資訊
+brand:
+  company_name: "範例股份有限公司"
+  founded_year: 2020
+  industry: "default"  # 對應 skills/seo-article-writer/prompts/{industry}.md
+  # 可選值：health, finance, tech_b2b, ecommerce, legal, local_services, education, default
+  # 不確定時先用 default，接新客戶時跑 scripts/site_analyzer.py 會自動推測
+  industry_description: "例：電商、金融、醫療"
+  # 作者資訊（會寫入文章 schema.org/Person）
+  authors:
+    - name: "張三"
+      bio: "10 年電商操盤手，曾任職於 XX 集團"
+      url: "https://example.com.tw/about/zhang-san"
+      linkedin: "https://linkedin.com/in/zhang-san"
+      credentials: ["Google Ads 認證", "Meta Blueprint 認證"]
+
+# 競品清單（seo-keyword-research 會用）
+competitors:
+  - domain: "competitor1.com"
+    note: "市場龍頭"
+  - domain: "competitor2.com"
+    note: "同規模對手"
+  - domain: "competitor3.com"
+    note: "新興品牌"
+
+# 種子關鍵字（seo-keyword-research 會用作 expansion 起點）
+seed_keywords:
+  - "種子關鍵字1"
+  - "種子關鍵字2"
+  - "種子關鍵字3"
+
+# WordPress（seo-wordpress-publisher 會用）
+wordpress:
+  base_url: "https://example.com.tw"
+  api_path: "/wp-json/wp/v2"
+  # Application Password（不要寫在這裡，用環境變數 WP_APP_PASSWORD）
+  username: "author_username"
+  default_category_id: 1
+  default_status: "draft"  # MVP 初期建議 draft，人工審核後再發
+  seo_plugin: "rankmath"  # yoast / rankmath / none
+
+# Content Detector（seo-content-detector 會用）
+detector:
+  # 排程頻率（GitHub Actions workflow 會讀這個決定 cron）
+  # 建議值依內容量：<100=monthly, 100-500=weekly, >=500=daily
+  schedule: "weekly"  # daily / weekly / monthly
+
+  # 五個訊號的門檻
+  thresholds:
+    s1_days: 180              # S1: 超過 180 天未更新視為老舊
+    s4_position_drop: 5       # S4: 主要 query 排名下降 ≥ 5 位
+    s4_min_impressions: 100   # S4: 只看 impressions ≥ 100 的 query（噪音過濾）
+    s5_traffic_drop_pct: 20   # S5: 流量跌幅 ≥ 20%
+    s5_min_sessions: 50       # S5: 只看 sessions ≥ 50 的文章
+
+  # 通知設定（webhook 用環境變數，這裡只決定要不要通知）
+  notifications:
+    discord: false    # DISCORD_WEBHOOK_URL 環境變數
+    slack: false      # SLACK_WEBHOOK_URL 環境變數
+    # 新標記 0 篇時不通知（靜默策略）
+    silent_when_empty: true
+
+# Master Orchestrator（seo-master-orchestrator 會用）
+orchestrator:
+  # 三階段策略控制 —— 只有人類能升階，orchestrator 不能自己改
+  #   Phase 1: 產文後發為 draft（最安全，人工審核）
+  #   Phase 2: 累積審核資料、調整稽核規則
+  #   Phase 3: 穩定後升級為 publish（全自動）
+  phase: 1
+  wp_status: "draft"  # draft / publish（Phase 1 強制 draft）
+
+  # 排程時間（本地時區）
+  daily_schedule: "09:00"
+
+  # 稽核失敗重試上限
+  audit_max_retries: 3
+
+  # Phase 1 → Phase 2 升級門檻（參考用，不會自動升）
+  phase_upgrade_criteria:
+    min_articles_published: 15
+    min_consecutive_clean: 10  # 連續 N 篇無違規
+
+# GA4（seo-performance-analyzer 會用）
+analytics:
+  ga4_property_id: "123456789"
+  # Service Account JSON 路徑（用 GOOGLE_APPLICATION_CREDENTIALS 環境變數）
+  gsc_site_url: "sc-domain:example.com.tw"  # 或 https://example.com.tw/

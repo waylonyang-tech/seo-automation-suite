@@ -1,0 +1,48 @@
+# Secrets — 絕對不要 commit
+.env
+.env.local
+.env.*.local
+*.token
+config/secrets.yaml
+config/site.yaml          # 客戶實際設定（site.example.yaml 才是範本）
+**/credentials.json
+
+# 執行過程產出（包含客戶內容，不該進 public repo）
+content/drafts/
+content/published/
+content/audit_logs/
+01_keyword_research/
+02_article_drafts/
+03_published/
+
+# Raw API data (can be regenerated)
+data/*.json
+data/raw/
+!data/.gitkeep
+
+# Logs
+logs/*.log
+!logs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# User inputs (CSV exports can be large/sensitive)
+inputs/*.csv
+!inputs/.gitkeep
+!inputs/README.md
+
+# OpenClaw 工作空間
+.openclaw/
+test_ahrefs/

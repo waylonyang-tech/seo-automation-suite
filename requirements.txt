@@ -1,0 +1,19 @@
+# MVP: seo-keyword-research
+requests>=2.31.0
+pyyaml>=6.0
+
+# Phase 2: seo-article-writer
+python-slugify>=8.0.0
+python-frontmatter>=1.0.0
+markdown>=3.5.0
+
+# Phase 3: seo-wordpress-publisher
+# (uses requests, already above)
+
+# Phase 4: seo-performance-analyzer
+google-analytics-data>=0.18.0
+google-api-python-client>=2.100.0
+google-auth>=2.23.0
+
+# Dev
+python-dotenv>=1.0.0
